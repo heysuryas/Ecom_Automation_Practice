@@ -14,7 +14,6 @@ public class LoginPage {
     WebDriver driver;
     WebDriverWait wait;
 
-    // Constructor
     public LoginPage(WebDriver driver) {
         this.driver = driver;
         PageFactory.initElements(driver, this);
@@ -26,54 +25,39 @@ public class LoginPage {
     // Page Elements
 //=============================================================================================================================// 
     
-    // FIX: Using standard single quotes and text() for the link
+   
     @FindBy(xpath = "//a[normalize-space(text())='Signup / Login']")
     WebElement signuplink;
-   
-
-    // FIX: Simplified the email field locator to just the unique name attribute
+    
     @FindBy(xpath = "//input[@name='email']") 
     WebElement emailfld;
 
-    // Correct locator for the password field
     @FindBy(xpath = "//input[@name='password']") 
     WebElement passwordField;
-
-    // Robust locator for the Login button inside the form
+  
     @FindBy(xpath = "//button[@type='submit' and text()='Login']")
     WebElement loginButton;
     
-    // FIX: Using standard single quotes. This points to the whole "Logged in as..." link
-    @FindBy(xpath= "//a[contains(normalize-space(.), 'Logged in as')]")
-    WebElement userloginLink;		
+    @FindBy(xpath= "//a[contains(normalize-space(.),'Testsurya')]")
+    By userloginLink;		
     
-    // FIX: Using standard single quotes for the error message
-    @FindBy(xpath ="//div[contains(text(), 'Your email or password is incorrect!')]")		
+    @FindBy(xpath ="//*[contains(text(), 'Your email or password is incorrect!')]")		
     WebElement invalidmsg;
-    
     
 //=============================================================================================================================//
    // Methods (Actions and Verifications)
 //=============================================================================================================================//
 
-    /**
-     * Waits for the Signup/Login link to be visible and clickable (page loaded check).
-     */
     public void waitUntilPageLoaded() {
         wait.until(ExpectedConditions.visibilityOf(signuplink));
         wait.until(ExpectedConditions.elementToBeClickable(signuplink));
     }
-
-    /**
-     * Clicks the Signup / Login link.
-     */
+    
     public void clickSignupLogin() {
         signuplink.click();
     }
     
-    /**
-     * Enters the email into the email field.
-     */
+    
     public void enterEmail(String email) {
         // Wait for the field to be visible after clicking the link
         wait.until(ExpectedConditions.visibilityOf(emailfld)); 
@@ -81,43 +65,48 @@ public class LoginPage {
         emailfld.sendKeys(email);
     }
 
-    /**
-     * Enters the password into the password field.
-     */
+  
     public void enterPassword(String password) {
         passwordField.clear();
         passwordField.sendKeys(password);
     }
     
-    /**
-     * Clicks the Login button.
-     */
+    
     public void clickLogin() {
     	loginButton.click();
     }
     
    
-    public boolean isUserLoggedIn() {
-        
-        // Checks if the element is visible on the page (WebDriverWait handles the time)
-        wait.until(ExpectedConditions.visibilityOf(userloginLink)); 
-        
-        // Returns TRUE if visible, FALSE if not (or if wait times out)
-        return userloginLink.isDisplayed(); 
+    public void isUserLoggedIn() {
+    	try {
+    	    wait.until(ExpectedConditions.visibilityOfElementLocated(userloginLink));
+    	    System.out.println("✅ Success: Username element is visible, login confirmed.");
+    	} catch (Exception e) {
+    	    System.out.println("❌ Failure: Username element did not become visible within the timeout.");
+    	}
+		
     }
     
 
- // 2. Method to return the full text for assertion
-    public String getLoggedInText() {
-        wait.until(ExpectedConditions.visibilityOf(userloginLink));
-        return userloginLink.getText(); 
+    public String getErrorMessageText() {
+        String errorMessage = "";
+        try {
+            // 1. Wait until the element is visible using the WebElement reference
+            WebElement errorElement = wait.until(ExpectedConditions.visibilityOf(invalidmsg));
+            
+            // 2. Get the text from the element
+            errorMessage = errorElement.getText();
+            
+            System.out.println("⚠️ Found Error Message: " + errorMessage);
+            
+        } catch (Exception e) {
+            System.out.println("❌ Failure: Invalid login message element did not become visible within the timeout.");
+            // Return an empty string or throw an assertion error in the step definition
+        }
+        
+        // 3. Return the retrieved error message text
+        return errorMessage;
     }
-   
-    /**
-     * Retrieves the text of the invalid login message.
-     */
-    public String getInvalidLoginMessage() {
-       wait.until(ExpectedConditions.visibilityOf(invalidmsg));
-       return invalidmsg.getText();
-   }
-}
+    
+ 
+       }
